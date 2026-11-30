@@ -1,0 +1,56 @@
+# GPU path: replace the CPU model server with vLLM on one NVIDIA GPU.
+#
+# STATUS: written, not run (26 November 2026). I had no GPU to test it on.
+# Treat every line as a starting point and tell me what you had to change.
+#
+# Needs: a cluster whose node has an NVIDIA GPU and the NVIDIA device plugin,
+# so that nvidia.com/gpu is a schedulable resource (see cloud/README.md).
+#
+#   kubectl -n lab apply -f overlays/gpu/chat-model-vllm.yaml
+#
+# The Service name and port stay the same, so nothing else changes. That is
+# the point of putting an OpenAI-compatible API between the application and
+# the model server.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-model
+  namespace: lab
+  labels: {app: chat-model, lab/owner: platform-team}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: chat-model}
+  template:
+    metadata:
+      labels: {app: chat-model, lab/owner: platform-team}
+    spec:
+      runtimeClassName: nvidia
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:v0.34.0
+        args:
+        - --model
+        - Qwen/Qwen3.5-2B            # full-precision weights from the model hub; check the name
+        - --served-model-name
+        - Qwen3.5-2B
+        - --port
+        - "8080"
+        - --max-model-len
+        - "4096"
+        ports:
+        - containerPort: 8080
+        startupProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 5
+          failureThreshold: 120      # downloading and loading weights takes minutes
+        readinessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 5
+        resources:
+          limits: {nvidia.com/gpu: 1}
+        volumeMounts:
+        - {name: cache, mountPath: /root/.cache/huggingface}
+      volumes:
+      - name: cache
+        emptyDir: {}

@@ -1,0 +1,29 @@
+# The ingestion job: the path no customer request touches.
+#
+# AS_OF is the date this job last ran. The policies folder has moved on since
+# then. Nothing in the cluster knows that, and nothing alerts on it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest
+  namespace: lab
+  labels: {app: ingest, lab/owner: nobody}    # read that label again
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels: {app: ingest, lab/owner: nobody}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: ingest
+        image: ai-lab/app:stop-01
+        imagePullPolicy: Never
+        command: [python, ingest.py]
+        env:
+        - {name: AS_OF, value: "2025-11-30"}
+        volumeMounts:
+        - {name: policies, mountPath: /policies, readOnly: true}
+      volumes:
+      - name: policies
+        hostPath: {path: /policies}

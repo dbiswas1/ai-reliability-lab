@@ -1,0 +1,19 @@
+# One-node local cluster. LAB_DIR, GATEWAY_PORT and TRACE_PORT are filled in
+# by the Makefile.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: ai-lab
+nodes:
+- role: control-plane
+  extraPortMappings:
+  - containerPort: 30080      # the gateway: the only way in for a question
+    hostPort: GATEWAY_PORT
+  - containerPort: 30686      # the trace viewer
+    hostPort: TRACE_PORT
+  extraMounts:
+  - hostPath: LAB_DIR/models    # model weights are files on a volume
+    containerPath: /models
+    readOnly: true
+  - hostPath: LAB_DIR/policies  # stands in for the system the documents live in
+    containerPath: /policies
+    readOnly: true

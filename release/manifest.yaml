@@ -1,0 +1,39 @@
+# The release manifest: everything that decides what the assistant says,
+# apart from its code. Change any line here and the assistant can answer
+# differently with no code deploy. Every answer is stamped with a hash of
+# this file and the prompt (see STAMP in the README).
+release: stop-01
+
+model:
+  name: Qwen3.5-2B
+  file: Qwen3.5-2B-Q4_K_M.gguf
+  sha256: aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223
+  source: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF
+  revision: f6d5376be1edb4d416d56da11e5397a961aca8ae
+  licence: Apache-2.0
+
+embedding_model:
+  name: bge-small-en-v1.5
+  file: bge-small-en-v1.5-q8_0.gguf
+  sha256: f046db1dc724cf4f6f0a0c5917e922823b73eb1d27b8f9a9c2797f7866974804
+  source: https://huggingface.co/ggml-org/bge-small-en-v1.5-Q8_0-GGUF
+  revision: f2068edd9b54f2a369549ccc71f70ed273a2a801
+  licence: MIT
+  dimensions: 384
+
+prompt:
+  name: support-assistant
+  version: 1
+  file: system.txt
+
+index:
+  # The date the ingestion job last ran. See manifests/50-ingest.yaml.
+  as_of: "2025-11-30"
+  chunker: paragraph-v1
+
+tools: []          # none until stop 09
+
+settings:
+  temperature: 0
+  max_tokens: 160
+  top_k: 3

@@ -1,0 +1,49 @@
+# The assistant API: builds the prompt and calls the model.
+#
+# STAMP and RETRIEVAL_ON_FAILURE start in the wrong setting on purpose.
+# The drills in the README change them.
+apiVersion: v1
+kind: Service
+metadata:
+  name: assistant
+  namespace: lab
+spec:
+  selector: {app: assistant}
+  ports:
+  - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant
+  namespace: lab
+  labels: {app: assistant, lab/owner: product-team}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: assistant}
+  template:
+    metadata:
+      labels: {app: assistant, lab/owner: product-team}
+    spec:
+      containers:
+      - name: assistant
+        image: ai-lab/app:stop-01
+        imagePullPolicy: Never
+        command: [uvicorn, assistant:app, --host, 0.0.0.0, --port, "8000"]
+        env:
+        - {name: STAMP, value: "off"}                  # off: timings only. on: what produced the answer
+        - {name: RETRIEVAL_ON_FAILURE, value: "open"}  # open: answer anyway. closed: refuse and say why
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet: {path: /healthz, port: 8000}
+          periodSeconds: 3
+        resources:
+          requests: {cpu: 50m, memory: 96Mi}
+          limits: {memory: 256Mi}
+        volumeMounts:
+        - {name: release, mountPath: /release, readOnly: true}
+      volumes:
+      - name: release
+        configMap: {name: release}    # release/manifest.yaml and release/system.txt

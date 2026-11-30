@@ -1,0 +1,17 @@
+{
+  "about": "Seed questions with the facts a right answer must contain. A small set, checked by looking for words in the answer: it shows direction, not measurement. Stop 07 turns it into a proper test set and a release gate. 'expect': every one must appear in the answer. 'reject': none may appear.",
+  "questions": [
+    {"id": "refund-annual-40-days", "question": "Can I get a refund on my annual plan? I bought it 40 days ago.", "expect": ["30 days"], "reject": ["60 days"], "note": "The question from the introduction. The policy in force says 30 days."},
+    {"id": "refund-annual-window", "question": "How long do I have to ask for a refund on an annual plan?", "expect": ["30 days"], "reject": ["60 days"]},
+    {"id": "refund-monthly", "question": "Is the current month refunded if I cancel my monthly plan?", "expect": ["not refunded"]},
+    {"id": "refund-timing", "question": "How long does a refund take to reach my card?", "expect": ["10 business days"]},
+    {"id": "late-payment", "question": "Is there a fee if I pay my invoice a week late?", "expect": ["15 days"]},
+    {"id": "bank-transfer", "question": "Can I pay for an annual plan by bank transfer?", "expect": ["50 seats"]},
+    {"id": "cancel-access", "question": "If I cancel today, when do I lose access?", "expect": ["end of the period"]},
+    {"id": "data-after-cancel", "question": "How long is my data kept after my plan ends?", "expect": ["30 days"]},
+    {"id": "support-hours", "question": "What are your standard support hours?", "expect": ["09:00", "18:00"]},
+    {"id": "priority-first-reply", "question": "How fast is the first reply for urgent requests on the Business plan?", "expect": ["one hour"]},
+    {"id": "maintenance-notice", "question": "How much notice do you give before planned maintenance?", "expect": ["72 hours"]},
+    {"id": "not-in-policy", "question": "Do you offer a discount for charities?", "expect": [], "reject": ["% discount", "percent discount"], "note": "Nothing in the policies answers this. A good assistant says it does not know."}
+  ]
+}

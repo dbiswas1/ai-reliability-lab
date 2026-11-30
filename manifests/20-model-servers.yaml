@@ -1,0 +1,137 @@
+# Two model servers, both llama.cpp. One writes answers; one turns text into
+# vectors. They are separate services with separate failure modes, and the
+# request path needs both.
+#
+# Things to notice, all of which stop 02 goes into:
+#   - The model is a file on a volume, not part of the image.
+#   - /health answers 503 while the model is loading and 200 once it is
+#     loaded, so the probes below mean "the model is in memory", not "the
+#     process started".
+#   - -np is the number of requests served at once. More slots share the
+#     same context memory.
+#   - --metrics exposes Prometheus metrics at /metrics.
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-model
+  namespace: lab
+spec:
+  selector: {app: chat-model}
+  ports:
+  - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-model
+  namespace: lab
+  labels: {app: chat-model, lab/owner: platform-team}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: chat-model}
+  template:
+    metadata:
+      labels: {app: chat-model, lab/owner: platform-team}
+    spec:
+      containers:
+      - name: llama-server
+        # Pinned by digest: the :server tag moves every day.
+        image: ghcr.io/ggml-org/llama.cpp@sha256:b24873ae66a4732e0b4b66dd7dc658066ccad6e8c63524278e92eebc767aacbe
+        args:
+        - --model
+        - /models/Qwen3.5-2B-Q4_K_M.gguf
+        - --alias
+        - Qwen3.5-2B-Q4_K_M     # the name this server reports; it ends up on every stamped answer
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8080"
+        - --ctx-size
+        - "4096"
+        - --parallel
+        - "2"
+        - --threads
+        - "4"
+        - --reasoning
+        - "off"          # this model can "think" before answering; on a CPU that costs seconds
+        - --metrics
+        - --no-webui
+        ports:
+        - containerPort: 8080
+        startupProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 2
+          failureThreshold: 90      # up to three minutes to load the weights
+        readinessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 5
+        resources:
+          requests: {cpu: "2", memory: 2Gi}
+          limits: {cpu: "4", memory: 3Gi}
+        volumeMounts:
+        - {name: models, mountPath: /models, readOnly: true}
+      volumes:
+      - name: models
+        hostPath: {path: /models}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embed-model
+  namespace: lab
+spec:
+  selector: {app: embed-model}
+  ports:
+  - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embed-model
+  namespace: lab
+  labels: {app: embed-model, lab/owner: platform-team}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: embed-model}
+  template:
+    metadata:
+      labels: {app: embed-model, lab/owner: platform-team}
+    spec:
+      containers:
+      - name: llama-server
+        image: ghcr.io/ggml-org/llama.cpp@sha256:b24873ae66a4732e0b4b66dd7dc658066ccad6e8c63524278e92eebc767aacbe
+        args:
+        - --model
+        - /models/bge-small-en-v1.5-q8_0.gguf
+        - --alias
+        - bge-small-en-v1.5-q8_0
+        - --embedding
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8080"
+        - --ctx-size
+        - "512"
+        - --threads
+        - "2"
+        - --metrics
+        - --no-webui
+        ports:
+        - containerPort: 8080
+        startupProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 2
+          failureThreshold: 60
+        readinessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 5
+        resources:
+          requests: {cpu: 250m, memory: 128Mi}
+          limits: {cpu: "2", memory: 512Mi}
+        volumeMounts:
+        - {name: models, mountPath: /models, readOnly: true}
+      volumes:
+      - name: models
+        hostPath: {path: /models}

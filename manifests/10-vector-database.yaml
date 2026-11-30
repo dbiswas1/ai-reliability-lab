@@ -1,0 +1,55 @@
+# The vector database: PostgreSQL with the pgvector extension.
+#
+# Stop 01 runs it the simplest way that works: one pod, one volume, a password
+# in plain sight, no backup. Each of those is a later lesson (stop 05 for the
+# datastore, stop 08 for the secret).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: lab
+spec:
+  selector: {app: postgres}
+  ports:
+  - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: lab
+  labels: {app: postgres, lab/owner: data-team}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres, lab/owner: data-team}
+    spec:
+      containers:
+      - name: postgres
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+        - {name: POSTGRES_USER, value: lab}
+        - {name: POSTGRES_PASSWORD, value: lab}
+        - {name: POSTGRES_DB, value: lab}
+        - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+        ports:
+        - containerPort: 5432
+        readinessProbe:
+          exec: {command: [pg_isready, -U, lab, -d, lab]}
+          periodSeconds: 3
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: [ReadWriteOnce]
+      resources:
+        requests: {storage: 1Gi}

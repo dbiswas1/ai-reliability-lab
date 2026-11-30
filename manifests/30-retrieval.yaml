@@ -1,0 +1,40 @@
+# Retrieval: question in, nearest policy excerpts out.
+apiVersion: v1
+kind: Service
+metadata:
+  name: retrieval
+  namespace: lab
+spec:
+  selector: {app: retrieval}
+  ports:
+  - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retrieval
+  namespace: lab
+  labels: {app: retrieval, lab/owner: data-team}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: retrieval}
+  template:
+    metadata:
+      labels: {app: retrieval, lab/owner: data-team}
+    spec:
+      containers:
+      - name: retrieval
+        image: ai-lab/app:stop-01
+        imagePullPolicy: Never       # built locally and loaded into the cluster
+        command: [uvicorn, retrieval:app, --host, 0.0.0.0, --port, "8000"]
+        env:
+        - {name: STAMP, value: "off"}
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet: {path: /healthz, port: 8000}
+          periodSeconds: 3
+        resources:
+          requests: {cpu: 50m, memory: 96Mi}
+          limits: {memory: 256Mi}

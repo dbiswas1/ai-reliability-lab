@@ -1,0 +1,39 @@
+# Who owns which part, and who is paged. Kept beside the code so that it is
+# reviewed with it. The same owners appear as the lab/owner label on every
+# pod (make status). The observability series routes alerts with this file;
+# the risk and compliance series uses it for accountability.
+#
+# In a real organisation these are teams with a rota. Here they are names.
+components:
+  gateway:
+    owner: platform-team
+    paged_for: [the gateway is down, every caller sees errors, latency added by the gateway]
+  chat-model:
+    owner: platform-team
+    paged_for: [the model server is not ready, time to first token is over the objective, the queue is growing]
+  embed-model:
+    owner: platform-team
+    paged_for: [retrieval is failing because embeddings are]
+  assistant:
+    owner: product-team
+    paged_for: [errors from the assistant API, the prompt or settings in a release are wrong]
+  retrieval:
+    owner: data-team
+    paged_for: [retrieval errors, retrieval latency]
+  vector-database:
+    owner: data-team
+    paged_for: [the database is down, the index is missing]
+  ingestion:
+    owner: nobody          # the gap this stop finds. Stop 05 gives it an owner.
+    paged_for: []
+  documents:
+    owner: support-operations   # the people who write the policies; outside engineering
+    paged_for: []
+  telemetry:
+    owner: platform-team
+    paged_for: [traces are not arriving]
+
+# The question this file cannot answer yet: who is paged when every hop is
+# healthy and the answer is wrong? Nobody, because nothing detects it.
+# Stop 07 builds the signal. Until then it arrives as a customer complaint,
+# and goes to the product team, who cannot see the index.
