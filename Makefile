@@ -14,10 +14,10 @@ Q            ?= Can I get a refund on my annual plan? I bought it 40 days ago.
 
 .PHONY: up down status ask trace seed logs audit \
         stamp-on stamp-off break-retrieval fix-retrieval fail-closed fail-open \
-        models cluster image apply ingest
+        tools models cluster image apply ingest
 
 ## up: the whole stack from nothing. About five minutes the first time.
-up: models cluster image apply ingest
+up: tools models cluster image apply ingest
 	@echo
 	@echo "The stack is up."
 	@echo "  ask a question:   make ask"
@@ -27,6 +27,22 @@ up: models cluster image apply ingest
 ## down: delete the cluster. The downloaded models stay in ./models.
 down:
 	$(KIND) delete cluster --name $(CLUSTER)
+
+## tools: stop before the 1.3 GB download if something `make up` needs is missing.
+tools:
+	@missing=""; \
+	for t in docker $(KIND) kubectl curl openssl python3; do \
+	  command -v $$t >/dev/null 2>&1 || missing="$$missing $$t"; \
+	done; \
+	if [ -n "$$missing" ]; then \
+	  echo "Not installed or not on your PATH:$$missing"; \
+	  echo "  kind:    brew install kind      (or https://kind.sigs.k8s.io/docs/user/quick-start/#installation)"; \
+	  echo "  kubectl: brew install kubectl   (or https://kubernetes.io/docs/tasks/tools/)"; \
+	  echo "  docker:  Docker Desktop, or any Docker engine, with 8 GB of memory"; \
+	  echo "If kind is somewhere else, point at it: make up KIND=/path/to/kind"; \
+	  exit 1; \
+	fi
+	@docker info >/dev/null 2>&1 || { echo "Docker is installed but not running. Start it and run make up again."; exit 1; }
 
 models:
 	./scripts/models.sh
