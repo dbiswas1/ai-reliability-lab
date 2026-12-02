@@ -34,7 +34,24 @@ Then two drills (`drills/01-find-the-wrong-answer.md`):
 
 ## Run it
 
-You need Docker (give it 8 GB of memory), [kind](https://kind.sigs.k8s.io/), `kubectl`, `make`, `curl`, `openssl` and Python 3. On Windows, use WSL 2. No account, key or payment is needed. The first run downloads about 1.3 GB of model files and a few container images.
+### Before you start
+
+Install these first. `make up` checks for them and stops before the download if one is missing.
+
+| You need | Notes | I ran it with |
+| --- | --- | --- |
+| [Docker](https://docs.docker.com/get-started/get-docker/) | Docker Desktop or any Docker engine, running, with **8 GB of memory** given to it (Docker Desktop: Settings, Resources). The stack used 4.2 GB | 28.5.1 |
+| [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) | Runs the local Kubernetes cluster inside Docker. `brew install kind` on macOS. If it is not on your PATH: `make up KIND=/path/to/kind` | v0.33.0 |
+| [kubectl](https://kubernetes.io/docs/tasks/tools/) | `brew install kubectl` on macOS | v1.37.3 |
+| `make`, `curl`, `openssl` | On macOS they come with the Xcode command line tools; most Linux systems have them | |
+| Python 3 | Only the standard library is used on your machine | 3.15 |
+
+- **Disk:** leave about 10 GB free. On my machine the model files took 1.2 GB and the images Docker pulled took about 2.7 GB. The cluster pulls four more images inside itself, which I did not measure.
+- **Network:** the first run downloads the model files and the container images. The model files stay in `./models`. `make down` deletes the cluster and the images inside it, so the next `make up` needs the network again for those.
+- **Windows:** use WSL 2, with Docker Desktop's WSL integration turned on.
+- **Not needed:** a GPU, a cloud account, an API key or any payment.
+
+### Commands
 
 ```sh
 make up        # about two minutes once the downloads are done
