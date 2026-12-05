@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
       - name: retrieval
-        image: ai-lab/app:stop-01
+        image: ai-lab/app:stop-02
         imagePullPolicy: Never       # built locally and loaded into the cluster
         command: [uvicorn, retrieval:app, --host, 0.0.0.0, --port, "8000"]
         env:

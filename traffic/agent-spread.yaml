@@ -1,0 +1,11 @@
+# Four agent conversations of six turns across two model servers, taking the
+# servers in turn: plain round robin. Each turn lands on the server that did
+# NOT read the turn before it.
+name: agent-spread
+shape: agent
+route: spread
+seed: 7
+sessions: 4
+turns: 6
+pause_s: 0.5
+max_tokens: 48

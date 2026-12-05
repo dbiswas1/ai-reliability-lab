@@ -1,0 +1,8 @@
+# The support assistant on a busy afternoon: eight callers at once, each
+# asking again as soon as the last answer arrives.
+name: busy-chat
+shape: chat
+seed: 7
+requests: 48
+concurrency: 8
+max_tokens: 48

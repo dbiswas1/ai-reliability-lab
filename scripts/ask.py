@@ -35,6 +35,8 @@ if "produced_by" in body:
     print("produced by:")
     print(f"  release   {by['release']}")
     print(f"  model     {by['model']}")
+    if by.get("served_by"):
+        print(f"  served by {by['served_by']}, server build {by.get('server_build') or '?'}")
     print(f"  prompt    {by['prompt']}")
     print(f"  index     {index.get('version', '(none)')}, documents as of {index.get('as_of', '?')}")
     print(f"  grounded  {by['grounded']}")

@@ -26,5 +26,9 @@ fetch() {  # name-in-manifest
   echo "ok  $file  sha256 matches the release manifest"
 }
 
-fetch model
-fetch embedding_model
+if [ "${1:-}" = "alt" ]; then
+  fetch model_alt        # the less compressed file, about 2 GB more
+else
+  fetch model
+  fetch embedding_model
+fi

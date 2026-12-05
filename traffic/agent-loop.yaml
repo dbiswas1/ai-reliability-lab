@@ -1,0 +1,10 @@
+# Agent-shaped traffic: two conversations at once, six turns each. Every turn
+# sends the whole conversation again with one more note on the end, so the
+# prompt grows and almost all of it has been seen before.
+name: agent-loop
+shape: agent
+seed: 7
+sessions: 2
+turns: 6
+pause_s: 0.5
+max_tokens: 48

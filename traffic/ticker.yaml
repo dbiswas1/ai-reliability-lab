@@ -1,0 +1,10 @@
+# A fast tick of tiny requests: eight a second, one token each, the same
+# prompt so the server answers from its cache. It measures nothing about
+# speed. It is there to catch a window of a second or two in which the model
+# server cannot answer, which a slower profile would step over.
+name: ticker
+shape: repeat
+seed: 7
+rate: 8
+duration_s: 40
+max_tokens: 1

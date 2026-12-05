@@ -1,0 +1,10 @@
+# The same four conversations, each kept on one model server for its whole
+# life, which is what a cache-aware balancer does.
+name: agent-sticky
+shape: agent
+route: sticky
+seed: 7
+sessions: 4
+turns: 6
+pause_s: 0.5
+max_tokens: 48

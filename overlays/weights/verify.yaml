@@ -1,0 +1,27 @@
+# Check the weights before serving them. An init container works out the
+# checksum of the file this pod is about to load and compares it with the one
+# in the release manifest. It also checks that the name the server will give
+# itself is the name of that file. If anything differs the pod never starts,
+# and because the rollout adds new pods before removing old ones, the old pod
+# keeps answering.
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: verify-weights
+        image: ghcr.io/ggml-org/llama.cpp@sha256:b24873ae66a4732e0b4b66dd7dc658066ccad6e8c63524278e92eebc767aacbe
+        command: [sh, /check/verify-weights.sh]
+        env:
+        - name: MODEL_FILE
+          valueFrom: {configMapKeyRef: {name: serving, key: file}}
+        - name: CLAIMED_NAME
+          valueFrom: {configMapKeyRef: {name: serving, key: name}}
+        volumeMounts:
+        - {name: models, mountPath: /models, readOnly: true}
+        - {name: release, mountPath: /release, readOnly: true}
+        - {name: check, mountPath: /check, readOnly: true}
+      volumes:
+      - name: release
+        configMap: {name: release}
+      - name: check
+        configMap: {name: verify-weights}

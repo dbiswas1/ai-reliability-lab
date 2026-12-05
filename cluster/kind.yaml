@@ -1,8 +1,8 @@
-# One-node local cluster. LAB_DIR, GATEWAY_PORT and TRACE_PORT are filled in
-# by the Makefile.
+# One-node local cluster. CLUSTER_NAME, LAB_DIR, GATEWAY_PORT and TRACE_PORT are
+# filled in by the Makefile.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
-name: ai-lab
+name: CLUSTER_NAME
 nodes:
 - role: control-plane
   extraPortMappings:

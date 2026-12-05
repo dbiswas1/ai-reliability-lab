@@ -1,0 +1,35 @@
+# The load runner: one traffic profile, sent to the chat model server from
+# inside the cluster. `make load PROFILE=<name>` fills in PROFILE_FILE.
+#
+# It uses the application image only because that image already has Python
+# and an HTTP client in it. The script and the profiles come from a ConfigMap,
+# so changing them needs no image build.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: load
+  namespace: lab
+  labels: {app: load, lab/owner: platform-team}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {app: load, lab/owner: platform-team}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: load
+        image: ai-lab/app:stop-02
+        imagePullPolicy: Never
+        command: [python, /load/load.py, PROFILE_FILE]
+        resources:
+          requests: {cpu: 100m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        volumeMounts:
+        - {name: load, mountPath: /load, readOnly: true}
+        - {name: policies, mountPath: /policies, readOnly: true}
+      volumes:
+      - name: load
+        configMap: {name: load}
+      - name: policies
+        hostPath: {path: /policies}

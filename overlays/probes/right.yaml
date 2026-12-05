@@ -1,0 +1,17 @@
+# The right probes: "the model is loaded".
+# /health answers 503 while the weights are loading and 200 once they are in
+# memory. The startup probe gives the load up to three minutes; nothing is
+# routed here, and the old server is not retired, until it passes.
+spec:
+  template:
+    spec:
+      containers:
+      - name: llama-server
+        startupProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 2
+          failureThreshold: 90
+        readinessProbe:
+          tcpSocket: null
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 5

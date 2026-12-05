@@ -17,7 +17,7 @@ spec:
       restartPolicy: OnFailure
       containers:
       - name: ingest
-        image: ai-lab/app:stop-01
+        image: ai-lab/app:stop-02
         imagePullPolicy: Never
         command: [python, ingest.py]
         env:

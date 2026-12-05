@@ -88,7 +88,7 @@ def generate(messages: list[dict]) -> dict:
     with tracer.start_as_current_span("chat chat-model", kind=SpanKind.CLIENT) as span:
         started = time.monotonic()
         first_token_at = None
-        text, usage, model, finish = [], {}, None, None
+        text, usage, model, finish, build = [], {}, None, None, None
         payload = {
             "messages": messages,
             "temperature": SETTINGS["temperature"],
@@ -104,6 +104,7 @@ def generate(messages: list[dict]) -> dict:
                     continue
                 event = json.loads(line[6:])
                 model = event.get("model", model)
+                build = event.get("system_fingerprint", build)
                 if event.get("usage"):
                     usage = event["usage"]
                 for choice in event.get("choices", []):
@@ -114,9 +115,13 @@ def generate(messages: list[dict]) -> dict:
                         text.append(piece)
                     finish = choice.get("finish_reason") or finish
         ended = time.monotonic()
+        # The model server reports itself as "<model>@<pod>" (see the manifest).
+        name, _, served_by = (model or "").partition("@")
         result = {
             "text": "".join(text).strip(),
-            "model": model,
+            "model": name or model,
+            "served_by": served_by or None,
+            "server_build": build,
             "finish_reason": finish,
             "input_tokens": usage.get("prompt_tokens"),
             "output_tokens": usage.get("completion_tokens"),
@@ -139,6 +144,8 @@ def generate(messages: list[dict]) -> dict:
             "gen_ai.prompt.name": MANIFEST["prompt"]["name"],
             "gen_ai.prompt.version": str(MANIFEST["prompt"]["version"]),
             "lab.prompt.sha256": PROMPT_SHA,
+            "lab.model.served_by": result["served_by"],
+            "lab.model.server_build": result["server_build"],
         })
         return result
 
@@ -192,6 +199,8 @@ def ask(body: Ask, request: Request):
             produced_by = {
                 "release": RELEASE_ID,
                 "model": result["model"],
+                "served_by": result["served_by"],
+                "server_build": result["server_build"],
                 "prompt": f"{MANIFEST['prompt']['name']}@{MANIFEST['prompt']['version']} ({PROMPT_SHA})",
                 "index": index,
                 "sources": [{"id": c["id"], "effective": c["doc_version"], "score": c["score"]}

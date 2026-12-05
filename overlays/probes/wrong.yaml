@@ -1,0 +1,15 @@
+# The wrong probe, on purpose: "the port is open".
+# The model server opens its port a fraction of a second after it starts and
+# answers 503 until the weights are in memory. Kubernetes cannot tell the
+# difference with this probe, so it sends traffic to a server that cannot
+# answer yet, and retires the old one that could.
+spec:
+  template:
+    spec:
+      containers:
+      - name: llama-server
+        startupProbe: null
+        readinessProbe:
+          httpGet: null
+          tcpSocket: {port: 8080}
+          periodSeconds: 1

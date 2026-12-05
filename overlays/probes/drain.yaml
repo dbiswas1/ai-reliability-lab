@@ -1,0 +1,14 @@
+# Leaving properly. When Kubernetes retires a pod it does two things at the
+# same moment: it takes the pod out of the Service, and it tells the process
+# to stop. Requests already on their way still arrive, and answers being
+# written are cut off. A short wait before the stop signal lets the first
+# thing finish before the second begins, and lets answers in flight complete.
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 40
+      containers:
+      - name: llama-server
+        lifecycle:
+          preStop:
+            exec: {command: [sleep, "8"]}

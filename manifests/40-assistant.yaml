@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
       - name: assistant
-        image: ai-lab/app:stop-01
+        image: ai-lab/app:stop-02
         imagePullPolicy: Never
         command: [uvicorn, assistant:app, --host, 0.0.0.0, --port, "8000"]
         env:

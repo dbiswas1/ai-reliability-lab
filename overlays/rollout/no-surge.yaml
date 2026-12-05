@@ -1,0 +1,9 @@
+# The wrong rollout for a model server: take an old pod away first, then
+# start its replacement. It looks thrifty, because it never needs memory for
+# an extra pod. For as long as the new pod takes to load its weights, the
+# service runs on what is left.
+spec:
+  minReadySeconds: 0
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 1, maxSurge: 0}

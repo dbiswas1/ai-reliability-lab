@@ -1,0 +1,5 @@
+# Stop 01's behaviour: load whatever file the setting points at.
+spec:
+  template:
+    spec:
+      initContainers: null

@@ -1,0 +1,9 @@
+# A steady stream for a minute and a half, arriving at random like real
+# callers: about one question a second. Used while something is being
+# restarted, to count what callers lose.
+name: steady
+shape: chat
+seed: 7
+rate: 1
+duration_s: 90
+max_tokens: 24

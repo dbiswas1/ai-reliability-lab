@@ -1,0 +1,8 @@
+# The benchmark that lies: one prompt, sent again and again.
+# After the first request the server has already read every token of it.
+name: one-prompt
+shape: repeat
+seed: 7
+requests: 40
+concurrency: 2
+max_tokens: 48

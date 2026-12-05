@@ -1,0 +1,8 @@
+# Stop 01's behaviour: stop the moment Kubernetes says so.
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: llama-server
+        lifecycle: null

@@ -12,6 +12,16 @@ model:
   revision: f6d5376be1edb4d416d56da11e5397a961aca8ae
   licence: Apache-2.0
 
+# A second file of the same model, less compressed: 8 bits a weight where the
+# one above has about 4. Fetched by `make models-alt`, used by drills/02b.
+model_alt:
+  name: Qwen3.5-2B
+  file: Qwen3.5-2B-Q8_0.gguf
+  sha256: 1b04acba824817554f4ce23639bc8495ff70453b8fcb047900c731521021f2c1
+  source: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF
+  revision: f6d5376be1edb4d416d56da11e5397a961aca8ae
+  licence: Apache-2.0
+
 embedding_model:
   name: bge-small-en-v1.5
   file: bge-small-en-v1.5-q8_0.gguf

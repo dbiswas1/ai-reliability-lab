@@ -7,8 +7,8 @@
 #   - /health answers 503 while the model is loading and 200 once it is
 #     loaded, so the probes below mean "the model is in memory", not "the
 #     process started".
-#   - -np is the number of requests served at once. More slots share the
-#     same context memory.
+#   - LLAMA_ARG_N_PARALLEL is the number of requests served at once (slots).
+#     The slots share LLAMA_ARG_CTX_SIZE between them.
 #   - --metrics exposes Prometheus metrics at /metrics.
 apiVersion: v1
 kind: Service
@@ -16,6 +16,19 @@ metadata:
   name: chat-model
   namespace: lab
 spec:
+  selector: {app: chat-model}
+  ports:
+  - port: 8080
+---
+# The same pods, listed one by one. A balancer that wants to choose a server
+# for itself (drills/02b, "Spreading traffic") asks this name for their addresses.
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-model-pods
+  namespace: lab
+spec:
+  clusterIP: None
   selector: {app: chat-model}
   ports:
   - port: 8080
@@ -39,24 +52,31 @@ spec:
         # Pinned by digest: the :server tag moves every day.
         image: ghcr.io/ggml-org/llama.cpp@sha256:b24873ae66a4732e0b4b66dd7dc658066ccad6e8c63524278e92eebc767aacbe
         args:
-        - --model
-        - /models/Qwen3.5-2B-Q4_K_M.gguf
         - --alias
-        - Qwen3.5-2B-Q4_K_M     # the name this server reports; it ends up on every stamped answer
+        - $(MODEL_NAME)@$(POD_NAME)   # the name this server reports: the model, then which pod served it
         - --host
         - 0.0.0.0
         - --port
         - "8080"
-        - --ctx-size
-        - "4096"
-        - --parallel
-        - "2"
         - --threads
         - "4"
         - --reasoning
         - "off"          # this model can "think" before answering; on a CPU that costs seconds
         - --metrics
         - --no-webui
+        env:
+        # The two settings stop 02 is about. The server divides the context
+        # between the slots: 4096 tokens over 2 slots is 2048 tokens for each
+        # request. Change them with `make slots N=... CTX=...` and see
+        # drills/02-serving-a-model.md.
+        # Which weights, and what to call them. Both end up on every stamped answer.
+        # Change them with `make use-model` and see drills/02b-deploying-a-model.md.
+        - {name: LLAMA_ARG_MODEL, value: /models/Qwen3.5-2B-Q4_K_M.gguf}
+        - {name: MODEL_NAME, value: Qwen3.5-2B-Q4_K_M}
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        - {name: LLAMA_ARG_CTX_SIZE, value: "4096"}
+        - {name: LLAMA_ARG_N_PARALLEL, value: "2"}
         ports:
         - containerPort: 8080
         startupProbe:

@@ -1,0 +1,8 @@
+# What the support assistant really sends: the same system prompt, then
+# different policy excerpts and a different question each time.
+name: support-chat
+shape: chat
+seed: 7
+requests: 40
+concurrency: 2
+max_tokens: 48

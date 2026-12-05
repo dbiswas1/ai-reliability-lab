@@ -1,0 +1,7 @@
+# The right rollout: start the new pod first, wait until its model is loaded,
+# and only then retire an old one. It needs room for one extra pod.
+spec:
+  minReadySeconds: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
