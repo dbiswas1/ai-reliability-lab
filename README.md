@@ -4,7 +4,7 @@ The hands-on project for the **AI Reliability and LLMOps** series on [biswas-ai.
 
 It is for people who are comfortable with `kubectl` and have never run a model.
 
-**This repository is at stop 01, "The production LLM stack"** (dated 26 November 2026). Each stop of the series gets a tag; checking out a tag gives you a working system as it stood after that stop.
+**This repository is at stop 02, "Deploying and serving models"** (dated 5 December 2026). Each stop of the series gets a tag; checking out a tag gives you a working system as it stood after that stop. Stop 01 is tagged `stop-01`.
 
 ## What you get at stop 01
 
